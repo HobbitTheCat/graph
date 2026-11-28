@@ -130,7 +130,7 @@ void runVisualisation(const Graph& hostGraph, std::vector<int>& colors) {
 
     cudaDeviceSynchronize();
     while (!glfwWindowShouldClose(window)) {
-        step(deviceGraph, 40.0f, 0.0002f, 0.9f); //physics check if 40 is enough
+        step(deviceGraph, 40.0f, 0.01f, 0.85f);
 
         float* d_vboPtr;
         size_t size;

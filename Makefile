@@ -4,7 +4,7 @@ NVCC := nvcc
 CXXFLAGS := -Wall -Wextra -std=c++20
 INCLUDES := -Iinclude -I/usr/local/cuda/include -I.
 
-NVCCFLAGS := -std=c++20 -O3 --compiler-options '-fPIC'
+NVCCFLAGS := -std=c++20 -O3 -arch=sm_86 --compiler-options '-fPIC'
 
 LIBS := -lGLEW -lGL -lglfw -lcudart -L/usr/local/cuda/lib64 -lmetis
 

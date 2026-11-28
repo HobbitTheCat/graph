@@ -5,6 +5,7 @@
 #include "Graph.h"
 #include "partitioning/coarsening.h"
 #include "partitioning/multilevel_partition.h"
+#include "visual/visualisation.h"
 
 std::vector<int> project_partition(int num_vertices, const std::vector<int>& coarse_partition, const std::vector<int>& cmap) {
     std::vector<int> fine_partition(num_vertices);
@@ -46,8 +47,10 @@ void multilevel_partition(Graph& G, std::vector<int>& partition) {
 
     int num_vertices = current_G->num_vertices;
     partition.resize(num_vertices, 0);
-    two_way_partition(G, partition);
-    two_way_refinement(G, partition);
+    two_way_partition(*current_G, partition);
+    // runVisualisation(hierarchy.back().graph, partition);
+
+    two_way_refinement(*current_G, partition);
 
     for (int i = (int)hierarchy.size() - 1; i >= 0; i--) {
         const Graph& fine_G = (i == 0) ? G : hierarchy[i - 1].graph;

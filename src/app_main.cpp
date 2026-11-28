@@ -1,12 +1,9 @@
 #include <iostream>
 #include <cstdio>
-#include <numeric>
 #include <metis.h>
 
 #include <vector>
 #include "Graph.h"
-#include "../include/partitioning/coarsening.h"
-#include "../include/partitioning/multilevel_partition.h"
 #include "visual/visualisation.h"
 #include "import/load_dimacs.h"
 
@@ -82,8 +79,9 @@ int main() {
 
     Graph hGraph;
     try {
-        // hGraph = load_txt("graph/p2p-Gnutella30.txt");
-        hGraph = load_dimacs("jean.col");
+        hGraph = load_txt("graph/p2p-Gnutella30.txt");
+        // hGraph = load_txt("graph/graph.txt");
+        // hGraph = load_dimacs("jean.col");
         std::cout << "Vertices: " << hGraph.num_vertices << ", Edges: " << hGraph.edges.size() << std::endl;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;
@@ -117,7 +115,7 @@ int main() {
     std::cout << "Partition 2:" << std::endl;
     long long cut_2 = calculateCutWeight(graph, parts_2);
 
-    // runVisualisation(graph, parts_2);
+    runVisualisation(graph, parts_2);
 
     return 0;
 }

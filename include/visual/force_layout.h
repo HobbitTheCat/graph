@@ -22,12 +22,13 @@ struct DeviceGraph {
 
     float *posX, *posY, *posZ;
     float *velX, *velY, *velZ;
+    float *forceX, *forceY, *forceZ;
 
     curandState* randStates;
 };
 
 DeviceGraph setupDeviceGraph(const Graph& hostGraph);
-void step(DeviceGraph& dg, float k, float dt, float damping);
+void step(DeviceGraph& dg, float k = 40.0f, float dt = 0.01f, float damping = 0.85f, float gravity = 0.4f, float maxSpeed = 150.0f);
 void freeDeviceGraph(DeviceGraph& dg);
 
 extern "C" void launchRepackKernel(const DeviceGraph& dg, float* d_vboPtr);

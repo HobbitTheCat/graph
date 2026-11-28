@@ -47,7 +47,6 @@ PartitionResult gggp_bisect_weighted(const Graph& graph,
             int v = graph.edges[i];
             if (isInSubset.count(v) && !visited[v]) {
                 visited[v] = true;
-                // Считаем Gain (притяжение к partA)
                 int gain = 0;
                 for (int j = graph.offsets[v]; j < graph.offsets[v + 1]; ++j) {
                     if (visited[graph.edges[j]]) gain++;
