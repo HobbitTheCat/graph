@@ -91,15 +91,6 @@ static int compute_gain(const Graph& G, int v, const std::vector<int>& part) {
     return g;
 }
 
-static int compute_cut(const Graph& G, const std::vector<int>& part) {
-    int cut = 0;
-    for (int v = 0; v < G.num_vertices; v++)
-        for (int i = G.offsets[v]; i < G.offsets[v + 1]; i++)
-            if (part[G.edges[i]] != part[v])
-                cut += G.edge_weights[i];
-    return cut / 2;
-}
-
 static int fm_pass (const Graph& G, std::vector<int>& part, double balance_factor) {
     int n = G.num_vertices;
 

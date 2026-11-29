@@ -64,7 +64,7 @@ void KWayFM::refine(int max_iterations) {
                             int current_gain = g_idx - (current_bucket_set.size() / 2);
                             if (current_gain > max_gain) {
                                 int v_idx = current_bucket_set[g_idx].front();
-                                int v_w = this->G.vertex_weights.empty() ? 1 : this->G.vertex_weights[v_idx];
+                                // int v_w = this->G.vertex_weights.empty() ? 1 : this->G.vertex_weights[v_idx];
                                 max_gain = current_gain;
                                 best_v = v_idx;
                                 best_to_part = j;
@@ -102,11 +102,11 @@ void KWayFM::refine(int max_iterations) {
 }
 
 void KWayFM::remove_node_from_all_buckets(int v) {
-    for (auto& [to_part, it] : this->node_iters[v]) {
-        int from_part = partition[v];
+    // for (auto& [to_part, it] : this->node_iters[v]) {
+        // int from_part = partition[v];
         // We need to know the gain to find the bucket.
         // In a real-world implementation, it's better to store the gain inside an iterator or a structure.
-    }
+    // }
     node_iters[v].clear();
 }
 

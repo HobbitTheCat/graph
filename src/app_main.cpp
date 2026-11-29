@@ -107,7 +107,8 @@ int main() {
     std::vector<int> parts;
     std::vector<int> parts_2;
 
-    multilevel_partition(graph, parts, 10, 0.03f);
+    PartitionConfig config{.max_passes = 10, .balance_factor = 0.03};
+    multilevel_partition(graph, parts, config);
     metis_partition(graph, 2, parts_2);
 
     std::cout << "Partition 1:" << std::endl;
