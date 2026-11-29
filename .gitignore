@@ -20,6 +20,7 @@ test.cu
 test_cuda_gl
 *.gz
 graph/
+target/
 
 devenv.local.nix
 devenv.local.yaml

@@ -19,6 +19,8 @@ struct BenchmarkRecord {
     double time_coarsening_ms = 0.0;    // Time for coarsening
     double time_initial_ms = 0.0;       // Time for first level partition
     double time_uncoarsening_ms = 0.0;  // Time for uncoarsening
+
+    std::vector<int> coarsen_vertices;  // Number of vertices at each coarsening level [V0, V1, ...]
 };
 
 struct SeriesSummary {

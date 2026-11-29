@@ -151,8 +151,13 @@ void print_json_record(const BenchmarkRecord& rec) {
               << "  \"time_total_ms\": " << std::setprecision(4) << rec.time_total_ms << ",\n"
               << "  \"time_coarsening_ms\": " << rec.time_coarsening_ms << ",\n"
               << "  \"time_initial_ms\": " << rec.time_initial_ms << ",\n"
-              << "  \"time_uncoarsening_ms\": " << rec.time_uncoarsening_ms << "\n"
-              << "}\n";
+              << "  \"time_uncoarsening_ms\": " << rec.time_uncoarsening_ms << ",\n"
+              << "  \"coarsen_vertices\": [";
+    for (size_t i = 0; i < rec.coarsen_vertices.size(); ++i) {
+        std::cout << rec.coarsen_vertices[i];
+        if (i + 1 < rec.coarsen_vertices.size()) std::cout << ", ";
+    }
+    std::cout << "]\n}\n";
 }
 
 int main(int argc, char* argv[]) {

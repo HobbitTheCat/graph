@@ -51,7 +51,7 @@ struct BenchmarkObserver {
 
     UncoarsenLevelStats current_uncoarsen;
 
-    void on_start(const Graph&) {
+    void on_start(const Graph& G) {
         total_start = std::chrono::high_resolution_clock::now();
         coarsen_levels.clear();
         uncoarsen_levels.clear();
@@ -59,6 +59,7 @@ struct BenchmarkObserver {
         time_initial_ms = 0.0;
         time_uncoarsening_ms = 0.0;
         time_total_ms = 0.0;
+        coarsen_levels.push_back({0, G.num_vertices, (int)(G.edges.size() / 2), 0.0});
     }
 
     void on_coarsen_step_start() {

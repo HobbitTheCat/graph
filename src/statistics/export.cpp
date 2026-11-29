@@ -162,5 +162,8 @@ BenchmarkRecord make_benchmark_record(
     rec.time_coarsening_ms = obs.time_coarsening_ms;
     rec.time_initial_ms = obs.time_initial_ms;
     rec.time_uncoarsening_ms = obs.time_uncoarsening_ms;
+    for (const auto& cl : obs.coarsen_levels) {
+        rec.coarsen_vertices.push_back(cl.vertices);
+    }
     return rec;
 }
