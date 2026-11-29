@@ -38,6 +38,15 @@ in {
     xorg.libXcursor
     xorg.libXi
   ];
+
+  languages.python = {
+    enable = true;
+    package = pkgs.python312;
+    venv.enable = true;
+    venv.requirements = ''
+      matplotlib
+    '';
+  };
   
   env = {
     CUDA_PATH = "${pkgs.cudaPackages.cudatoolkit}";

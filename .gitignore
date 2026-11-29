@@ -2,6 +2,7 @@
 .devenv/
 .devenv*
 .direnv/
+__pycache__
 
 .idea/
 .zed/

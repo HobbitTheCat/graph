@@ -6,60 +6,44 @@
 #include "Graph.h"
 #include "partitioning/multilevel_partition.h"
 
-struct DLL {
-    std::vector<int> prev, next;
-    int head;
-
-    void init(int n) {
-        prev.assign(n, -1);
-        next.assign(n, -1);
-        head = -1;
-    }
-
-    void push_front(int v) {
-        prev[v] = -1;
-        next[v] = head;
-        if (head != -1) prev[head] = v;
-        head = v;
-    }
-
-    void remove(int v) {
-        if (prev[v] != -1) next[prev[v]] = next[v];
-        else head = next[v];
-        if (next[v] != -1) prev[next[v]] = prev[v];
-        prev[v] = next[v] = -1;
-    }
-
-    bool empty() const { return head == -1; }
-};
-
 struct BucketArray {
     int max_gain;
     int best;
-    std::vector<DLL> buckets;
-    int n;
+    std::vector<int> head;
+    std::vector<int> prev;
+    std::vector<int> next;
 
     void init(int n_vertices, int mg) {
-        n = n_vertices;
         max_gain = mg;
-        best = - mg - 1;
+        best = -mg - 1;
         int sz = 2 * mg + 1;
-        buckets.resize(sz);
-        for (auto& b : buckets) b.init(n_vertices);
+        head.assign(sz, -1);
+        prev.assign(n_vertices, -1);
+        next.assign(n_vertices, -1);
     }
 
-    int to_idx(int gain) const {return gain + max_gain;}
+    int to_idx(int gain) const { return gain + max_gain; }
 
     void insert(int v, int g) {
         assert(g >= -max_gain && g <= max_gain);
-        buckets[to_idx(g)].push_front(v);
+        int idx = to_idx(g);
+        prev[v] = -1;
+        next[v] = head[idx];
+        if (head[idx] != -1) prev[head[idx]] = v;
+        head[idx] = v;
         if (g > best) best = g;
     }
 
     void remove(int v, int g) {
-        buckets[to_idx(g)].remove(v);
+        int idx = to_idx(g);
+        if (prev[v] != -1) next[prev[v]] = next[v];
+        else head[idx] = next[v];
+        if (next[v] != -1) prev[next[v]] = prev[v];
+        prev[v] = -1;
+        next[v] = -1;
+
         if (g == best) {
-            while (best >= -max_gain && buckets[to_idx(best)].empty()) --best;
+            while (best >= -max_gain && head[to_idx(best)] == -1) --best;
         }
     }
 
@@ -70,10 +54,10 @@ struct BucketArray {
 
     int pick_best() const {
         if (best < -max_gain) return -1;
-        return buckets[to_idx(best)].head;
+        return head[to_idx(best)];
     }
 
-    bool empty() const {return best < -max_gain;}
+    bool empty() const { return best < -max_gain; }
 };
 
 static int compute_gain(const Graph& G, int v, const std::vector<int>& part) {
