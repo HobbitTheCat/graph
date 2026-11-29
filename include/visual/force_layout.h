@@ -7,6 +7,7 @@
 
 #include <cuda_runtime.h>
 #include <curand_kernel.h>
+
 #include "Graph.h"
 
 #ifndef BLOCK_SIZE

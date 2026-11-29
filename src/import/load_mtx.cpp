@@ -1,5 +1,3 @@
-#include "Graph.h"
-#include "import/load_dimacs.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -9,6 +7,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "Graph.h"
+#include "import/load_dimacs.h"
 
 Graph load_mtx(const std::string &filePath) {
     std::ifstream file(filePath);

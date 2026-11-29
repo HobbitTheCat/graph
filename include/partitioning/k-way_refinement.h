@@ -4,8 +4,12 @@
 
 #ifndef PROJECT_GRAPH_REFINEMENT_H
 #define PROJECT_GRAPH_REFINEMENT_H
+
 #include <list>
 #include <unordered_map>
+#include <cstdint>
+
+#include "Graph.h"
 
 struct Move {
     int vertex_id;

@@ -1,13 +1,8 @@
-#include <chrono>
-#include <ratio>
 #include <vector>
-#include <cstdio>
-#include <ctime>
 
 #include "Graph.h"
 #include "partitioning/coarsening.h"
 #include "partitioning/multilevel_partition.h"
-#include "statistics/compute.h"
 #include "statistics/observer.h"
 
 

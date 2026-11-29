@@ -1,6 +1,5 @@
 #include <cuda_runtime.h>
 #include <curand_kernel.h>
-#include <vector>
 #include <ctime>
 
 #include "Graph.h"

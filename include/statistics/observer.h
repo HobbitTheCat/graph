@@ -1,11 +1,12 @@
 #pragma once
 
-#include "Graph.h"
-#include "statistics/compute.h"
 #include <chrono>
 #include <vector>
 #include <iostream>
 #include <iomanip>
+
+#include "Graph.h"
+#include "statistics/compute.h"
 
 struct CoarsenLevelStats {
     int level = 0;

@@ -1,8 +1,8 @@
 #include <iostream>
 #include <cstdio>
 #include <metis.h>
-
 #include <vector>
+
 #include "Graph.h"
 #include "visual/visualisation.h"
 #include "import/load_dimacs.h"

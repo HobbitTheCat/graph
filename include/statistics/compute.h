@@ -1,7 +1,8 @@
 #pragma once
 
-#include "Graph.h"
 #include <vector>
+
+#include "Graph.h"
 
 struct PartitionQuality {
     long long cut_weight = 0;

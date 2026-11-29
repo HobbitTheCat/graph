@@ -1,10 +1,9 @@
-#include "Graph.h"
-#include "partitioning/multilevel_partition.h"
-
 #include <vector>
 #include <queue>
 #include <algorithm>
-#include <unordered_map>
+
+#include "partitioning/multilevel_partition.h"
+#include "Graph.h"
 
 std::vector<int> find_shortest_bridge(const Graph& G, const std::vector<int>& partition, const std::vector<int>& island, int p) {
     int n = G.num_vertices;

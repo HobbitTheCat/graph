@@ -5,11 +5,10 @@
 #ifndef PROJECT_GRAPH_VISUALISATION_H
 #define PROJECT_GRAPH_VISUALISATION_H
 
-#include "Graph.h"
-#include "force_layout.h"
-
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+
+#include "Graph.h"
 
 void runVisualisation(const Graph& hostGraph, std::vector<int>& colors);
 

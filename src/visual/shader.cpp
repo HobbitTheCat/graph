@@ -1,3 +1,7 @@
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
 #include "visual/shader.h"
 
 Shader::Shader(const char* vertexPath, const char* fragmentPath) {

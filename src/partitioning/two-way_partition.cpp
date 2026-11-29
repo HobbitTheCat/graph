@@ -1,10 +1,10 @@
-#include "Graph.h"
-#include "partitioning/multilevel_partition.h"
-
 #include <vector>
 #include <queue>
 #include <climits>
 #include <random>
+
+#include "Graph.h"
+#include "partitioning/multilevel_partition.h"
 
 void two_way_partition(const Graph& G, std::vector<int>& part) {
     int n = G.num_vertices;

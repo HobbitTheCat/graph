@@ -1,8 +1,8 @@
-#include "partitioning/coarsening.h"
-
 #include <numeric>
 #include <random>
 #include <algorithm>
+
+#include "partitioning/coarsening.h"
 
 void find_heavy_edge_matching(const Graph& G, std::vector<int>& cmap, int& nextVertexIdx) {
     int n = G.num_vertices;

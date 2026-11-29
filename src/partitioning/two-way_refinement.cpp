@@ -1,13 +1,10 @@
 #include <vector>
-#include <numeric>
 #include <algorithm>
 #include <cassert>
 #include <climits>
 
-
 #include "Graph.h"
 #include "partitioning/multilevel_partition.h"
-
 
 struct DLL {
     std::vector<int> prev, next;
