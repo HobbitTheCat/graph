@@ -79,7 +79,7 @@ int main() {
 
     Graph hGraph;
     try {
-        hGraph = load_txt("graph/p2p-Gnutella30.txt");
+        hGraph = load_txt("graph/SNAP/p2p-Gnutella30.txt");
         // hGraph = load_txt("graph/graph.txt");
         // hGraph = load_dimacs("jean.col");
         std::cout << "Vertices: " << hGraph.num_vertices << ", Edges: " << hGraph.edges.size() << std::endl;
@@ -107,7 +107,7 @@ int main() {
     std::vector<int> parts;
     std::vector<int> parts_2;
 
-    multilevel_partition(graph, parts);
+    multilevel_partition(graph, parts, 10, 0.03f);
     metis_partition(graph, 2, parts_2);
 
     std::cout << "Partition 1:" << std::endl;

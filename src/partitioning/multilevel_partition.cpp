@@ -27,7 +27,7 @@ bool stop_condition(const Graph& current_G, int prev_vertices, int k) {
     return false;
 }
 
-void multilevel_partition(Graph& G, std::vector<int>& partition) {
+void multilevel_partition(Graph& G, std::vector<int>& partition, int max_passes, double balance_factor) {
     std::vector<CoarseLevel> hierarchy;
     Graph* current_G = &G;
     int prev_vertices = -1;
@@ -50,14 +50,14 @@ void multilevel_partition(Graph& G, std::vector<int>& partition) {
     two_way_partition(*current_G, partition);
     // runVisualisation(hierarchy.back().graph, partition);
 
-    two_way_refinement(*current_G, partition);
+    two_way_refinement(*current_G, partition, max_passes, balance_factor);
 
     for (int i = (int)hierarchy.size() - 1; i >= 0; i--) {
         const Graph& fine_G = (i == 0) ? G : hierarchy[i - 1].graph;
         const std::vector<int>& cmap = hierarchy[i].cmap;
 
         std::vector<int> next_partition = project_partition(fine_G.num_vertices, partition, cmap);
-        two_way_refinement(fine_G, next_partition);
+        two_way_refinement(fine_G, next_partition, max_passes, balance_factor);
         partition = std::move(next_partition);
     }
 
