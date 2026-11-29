@@ -1,5 +1,4 @@
 #include <algorithm>
-
 #include "statistics/compute.h"
 
 PartitionQuality evaluate_partition(const Graph &graph, const std::vector<int> &partition, int num_parts) {

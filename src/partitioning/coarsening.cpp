@@ -4,19 +4,31 @@
 
 #include "partitioning/coarsening.h"
 
-void find_heavy_edge_matching(const Graph& G, std::vector<int>& cmap, int& nextVertexIdx) {
+void find_heavy_edge_matching(
+    const Graph& G,
+    std::vector<int>& cmap,
+    int& nextVertexIdx,
+    unsigned int seed,
+    bool randomize_matching
+) {
     int n = G.num_vertices;
 
     std::vector<int> match(n, -1);                // information on which pairs have already formed
     std::vector<int> p(n);                              // Create an array of length equal to the number of vertices (permutation)
     std::iota(p.begin(), p.end(), 0);    // Fill it with vertex indices from 0 to n-1
 
-    // std::ranges::shuffle(p, std::mt19937(std::random_device()()));  // Shuffle to ensure a random traversal order
-    std::sort(p.begin(), p.end(), [&](int a, int b) {
-        int degA = G.offsets[a+1] - G.offsets[a];
-        int degB = G.offsets[b+1] - G.offsets[b];
-        return degA < degB;
-    });
+    if (randomize_matching) {
+        // Shuffle to ensure a random traversal order
+        std::mt19937 rng(seed);
+        std::shuffle(p.begin(), p.end(), rng);
+    } else {
+        // Euristic approach:
+        std::sort(p.begin(), p.end(), [&](int a, int b) {
+            int degA = G.offsets[a+1] - G.offsets[a];
+            int degB = G.offsets[b+1] - G.offsets[b];
+            return degA < degB;
+        });
+    }
 
     nextVertexIdx = 0;
     cmap.assign(n, -1);                  // Allocate space for the map and set it to -1 to start
@@ -93,8 +105,8 @@ void build_coarse_graph(const Graph& G, const std::vector<int>& cmap, int num_co
     new_G.edge_weights = std::move(new_edge_weights);
 }
 
-void coarse_step(const Graph& G, CoarseLevel& next_level) {
+void coarse_step(const Graph& G, CoarseLevel& next_level, unsigned int seed, bool randomize_matching) {
     int num_coarse_vertices = 0;
-    find_heavy_edge_matching(G, next_level.cmap, num_coarse_vertices);
+    find_heavy_edge_matching(G, next_level.cmap, num_coarse_vertices, seed, randomize_matching);
     build_coarse_graph(G, next_level.cmap, num_coarse_vertices, next_level.graph);
 }

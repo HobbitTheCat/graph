@@ -15,9 +15,8 @@ std::vector<int> project_partition(int num_vertices, const std::vector<int>& coa
     return fine_partition;
 }
 
-bool stop_condition(const Graph& current_G, int prev_vertices, int k) {
-    const int MIN_VERTICES = 100;
-    if (current_G.num_vertices <= MIN_VERTICES) return true;
+bool stop_condition(const Graph& current_G, int prev_vertices, int k, int min_coarse_vertices = 100) {
+    if (current_G.num_vertices <= min_coarse_vertices) return true;
     if (current_G.num_vertices <= 20 * k) return true;
     if (prev_vertices > 0) {
         double reduction_rate = static_cast<double>(current_G.num_vertices) / prev_vertices;
@@ -40,13 +39,13 @@ void multilevel_partition(
     int prev_vertices = -1;
 
     // Coarsening
-    while (!stop_condition(*current_G, prev_vertices, 2)) {
+    while (!stop_condition(*current_G, prev_vertices, 2, config.min_coarse_vertices)) {
         obs.on_coarsen_step_start();
         
         prev_vertices = current_G->num_vertices;
         CoarseLevel level;
 
-        coarse_step(*current_G, level);
+        coarse_step(*current_G, level, config.random_seed + static_cast<unsigned int>(hierarchy.size()), config.randomize_matching);
         hierarchy.push_back(std::move(level));
         current_G = &hierarchy.back().graph;
 
@@ -58,7 +57,7 @@ void multilevel_partition(
     
     int num_vertices = current_G->num_vertices;
     partition.resize(num_vertices, 0);
-    two_way_partition(*current_G, partition);
+    two_way_partition(*current_G, partition, config.random_seed);
     two_way_refinement(*current_G, partition, config.max_passes, config.balance_factor);
 
     obs.on_initial_partition_end(*current_G, partition);
@@ -83,5 +82,5 @@ void multilevel_partition(
 }
 
 template void multilevel_partition<NullObserver>(Graph &G, std::vector<int> &partition, const PartitionConfig& config, NullObserver&& obs);
-template void multilevel_partition<BenchmarkObserver>(Graph &G, std::vector<int> &partition, const PartitionConfig& config, BenchmarkObserver&& obs);
+// template void multilevel_partition<BenchmarkObserver>(Graph &G, std::vector<int> &partition, const PartitionConfig& config, BenchmarkObserver&& obs);
 template void multilevel_partition<BenchmarkObserver&>(Graph &G, std::vector<int> &partition, const PartitionConfig& config, BenchmarkObserver& obs);

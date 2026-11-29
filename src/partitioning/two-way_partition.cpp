@@ -6,23 +6,24 @@
 #include "Graph.h"
 #include "partitioning/multilevel_partition.h"
 
-void two_way_partition(const Graph& G, std::vector<int>& part) {
+void two_way_partition(const Graph& G, std::vector<int>& part, unsigned int seed) {
     int n = G.num_vertices;
     part.assign(n, -1);
 
     if (n == 0) return; // TODO: Check that this will always work
 
     // select a random vertex
-    // std::mt19937 rng(std::random_device{}());
-    // std::uniform_int_distribution<int> dist(0, n-1);
-    // int start_node = dist(rng);
-    int start_node = 0;
-    int min_deg = INT_MAX;
-    for (int i = 0; i < n; i++) {
-        int deg = G.offsets[i + 1] - G.offsets[i];
-        if (deg < min_deg) {min_deg = deg; start_node = i;}
-        if (min_deg == 1) break;
-    }
+    std::mt19937 rng(seed);
+    std::uniform_int_distribution<int> dist(0, n - 1);
+    int start_node = dist(rng);
+    
+    // int start_node = 0;
+    // int min_deg = INT_MAX;
+    // for (int i = 0; i < n; i++) {
+    //     int deg = G.offsets[i + 1] - G.offsets[i];
+    //     if (deg < min_deg) {min_deg = deg; start_node = i;}
+    //     if (min_deg == 1) break;
+    // }
 
     std::priority_queue<std::pair<int, int>> frontier;  // Create an array of adjacent elements of type `pair<priority, index>`
     std::vector<int> gains(n, 0);
