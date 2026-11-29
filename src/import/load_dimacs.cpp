@@ -1,5 +1,3 @@
-#include "import/load_dimacs.h"
-
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -7,9 +5,9 @@
 #include <sstream>
 #include <algorithm>
 #include <map>
-#include <set>
 
-#include "../../include/Graph.h"
+#include "Graph.h"
+#include "import/load_dimacs.h"
 
 Graph load_dimacs(const std::string& filePath) {
     std::ifstream file(filePath);
