@@ -1,12 +1,12 @@
  # Multilevel Graph Partitioning Engine & CUDA Force-Directed Visualizer
 
-A high-performance C++20 and CUDA framework for multilevel graph bisection (matching and in several topologies outperforming METIS 5.1 in edge-cut quality), featuring real-time GPU-accelerated force-directed visualization and an automated Python benchmarking pipeline.
+A high-performance C++20 and CUDA framework for multilevel graph bisection, featuring GPU-accelerated force-directed visualization and an automated benchmarking pipeline.
 
 ---
 
 ## Executive Summary
 
-This project implements a multilevel graph partitioning pipeline based on the principles of Edmond Bichot & Patrick Siarry (*Graph Partitioning*). It is designed to evaluate algorithmic trade-offs across distinct graph topologies against the industry standard **METIS 5.1**.
+The project evaluates edge-cut quality, balance constraints, and runtime against METIS 5.1 across six graph instances with diverse topologies.
 
 ### Key Engineering & Empirical Highlights
 
@@ -14,7 +14,7 @@ This project implements a multilevel graph partitioning pipeline based on the pr
 | :--- | :--- | :--- |
 | **Cut Quality Parity & Domain Superiority** | **Up to 21% lower cut weight** than METIS on structural meshes (`fe_ocean`, `wing`) and **~5% lower** on complex networks (`CA-GrQc`). | Strict balance enforcement ($ \epsilon \le 3\% $) while discovering narrower natural graph bottlenecks. |
 | **Topology Starvation Discovery** | Uncovered that uniform random matching degenerates on power-law graphs (**+108% hierarchy depth**, premature stalling at 1,090 nodes). | Resolved via **Min-Degree topological prioritization**, restoring $O(\log |V|)$ contraction. |
-| **Memory Engineering** | Peak memory reduced from **16 GB to 55 MB** (**250× reduction**); refinement speedup of up to **33×**. | Refactored textbook Fiduccia-Mattheyses priority queues from $O(N \cdot \text{max\_gain})$ to compact intrusive lists $O(N + \text{max\_gain})$. |
+| **Memory Engineering** | Peak memory reduced from **16 GB to 55 MB** (**250× reduction**); refinement speedup of up to **33×**. | Refactored textbook Fiduccia-Mattheyses priority queues from $O(N \cdot \text{max_gain})$ to compact intrusive lists $O(N + \text{max_gain})$. |
 
 # System Architecture
 
@@ -50,7 +50,7 @@ flowchart LR
   * `Min-Degree`: Ascending vertex degree priority. Essential for scale-free/social graphs to prevent hub-induced low-degree starvation.
   * `Random`: Uniform random permutation. Classic policy suited for regular meshes.
 * **Initial Partitioning:** Greedy Graph Growing Partitioning (GGGP) operating on the coarsest graph ($N \le 100$) with pseudo-random source vertex seeding.
-* **Refinement:** 2-way Fiduccia–Mattheyses (FM) local search utilizing compact bucket arrays with $O(N + \text{max\_gain})$ memory footprint and $O(1)$ updates.
+* **Refinement:** 2-way Fiduccia–Mattheyses (FM) local search utilizing compact bucket arrays with $O(N + \text{max_gain})$ memory footprint and $O(1)$ updates.
 * **Zero-Cost Telemetry:** Observer pattern implemented via C++ templates. `NullObserver` contains empty `inline` hooks completely elided by the compiler under `-O3`.`BenchmarkObserver` captures exact per-phase timings and contraction trajectories.
 
 ### 2. GPGPU Visualization Engine (`src/visual/`)
@@ -151,8 +151,8 @@ struct BucketArray {
 };
 ```
 
-* **The Cause:** When super-vertices merge during coarsening, edge weights accumulate, driving `max_gain` to $30,000\dots 50,000$. With $N = 62,000$, allocating $(2 \cdot \text{max\_gain} + 1) \times 2 \times N \times 4\text{ bytes}$ requested **~29.7 GB of dynamic memory** on every single FM pass.
-* **The Solution:** Since each vertex belongs to at most one bucket at any given time, `prev` and `next` arrays are globally shared ($O(N)$), while buckets are reduced to flat head pointers ($O(\text{max\_gain})$):
+* **The Cause:** When super-vertices merge during coarsening, edge weights accumulate, driving `max_gain` to $30,000\dots 50,000$. With $N = 62,000$, allocating $(2 \cdot \text{max_gain} + 1) \times 2 \times N \times 4\text{ bytes}$ requested **~29.7 GB of dynamic memory** on every single FM pass.
+* **The Solution:** Since each vertex belongs to at most one bucket at any given time, `prev` and `next` arrays are globally shared ($O(N)$), while buckets are reduced to flat head pointers ($O(\text{max_gain})$):
 
 ```cpp
 // AFTER: Compact Intrusive Bucket Structure
@@ -165,7 +165,7 @@ struct BucketArray {
 };
 ```
 
-* **Result:** Memory complexity dropped from $O(N \cdot \text{max\_gain})$ to $O(N + \text{max\_gain})$. Peak RSS dropped from **16 GB to 55 MB (250× reduction)**, improving uncoarsening throughput by **up to 33×**.
+* **Result:** Memory complexity dropped from $O(N \cdot \text{max_gain})$ to $O(N + \text{max_gain})$. Peak RSS dropped from **16 GB to 55 MB (250× reduction)**, improving uncoarsening throughput by **up to 33×**.
 
 ---
 
