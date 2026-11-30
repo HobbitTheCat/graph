@@ -7,6 +7,7 @@ from plots import (
     plot_pareto,
     plot_phase_breakdown,
     plot_coarsening_progression,
+    plot_imbalance_distribution,
 )
 
 # ==============================================================================
@@ -26,8 +27,9 @@ GRAPHS = [
 ]
 
 ALGORITHMS = ["my_sorted", "my_random", "metis"]
-SEEDS = [1340, 595, 1405, 1156, 1421, 598, 360, 1963, 1119, 755]  # Random seeds for evaluation
-OUTPUT_DIR = ROOT_DIR / "target"
+# SEEDS = [1340, 595, 1405, 1156, 1421, 598, 360, 1963, 1119, 755]  # Random seeds for evaluation
+SEEDS = [1927, 1688, 1493, 215, 1253, 453, 529, 1356, 1486, 1818, 291, 628, 1469, 875, 1531, 1917, 1922, 1645, 971, 1013, 1513, 1752, 1385, 143, 1326]
+OUTPUT_DIR = ROOT_DIR / "img/cmp"
 
 
 def main() -> None:
@@ -67,6 +69,7 @@ def main() -> None:
     p2 = plot_phase_breakdown(records, OUTPUT_DIR)
     p3 = plot_pareto(records, OUTPUT_DIR)
     p4 = plot_coarsening_progression(records, OUTPUT_DIR)
+    p5 = plot_imbalance_distribution(records, OUTPUT_DIR)
 
     print("\nDone! Generated plots:")
     if p1:
@@ -77,6 +80,8 @@ def main() -> None:
         print(f"  -> {p3}")
     if p4:
         print(f"  -> {p4}")
+    if p5:
+        print(f"  -> {p5}")
     print("=================================================================")
 
 

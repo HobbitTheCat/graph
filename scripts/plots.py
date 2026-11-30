@@ -5,15 +5,11 @@ from typing import Any
 from collections import defaultdict
 import math
 
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    import numpy as np
-    MATPLOTLIB_AVAILABLE = True
-except ImportError:
-    MATPLOTLIB_AVAILABLE = False
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
 
 ALGO_COLORS = {
     "MY_SORTED": "#1f77b4",  # Blue
@@ -28,17 +24,8 @@ ALGO_LABELS = {
 }
 
 
-def check_matplotlib() -> bool:
-    if not MATPLOTLIB_AVAILABLE:
-        print("[WARNING] matplotlib is not installed. Skipping plot generation.")
-        return False
-    return True
-
-
 def plot_cut_distribution(records: list[dict[str, Any]], output_dir: Path) -> Path | None:
     """Plot 1: Point cloud (scatter with jitter) showing every cut measurement per seed."""
-    if not check_matplotlib():
-        return None
 
     by_graph: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
     for r in records:
@@ -85,20 +72,22 @@ def plot_cut_distribution(records: list[dict[str, Any]], output_dir: Path) -> Pa
 
             # Draw solid bar for the mean
             mean_val = float(np.mean(vals))
-            ax.hlines(mean_val, x_pos - 0.25, x_pos + 0.25, colors="black", linewidth=2.5, zorder=4)
-
-            # Annotate mean value above the bar
+            ax.hlines(mean_val, x_pos - 0.22, x_pos + 0.22, colors="black", linewidth=2.5, zorder=4)
+            
             ax.text(
-                x_pos,
+                x_pos + 0.25,
                 mean_val,
-                f" {mean_val:.1f}",
-                va="bottom",
-                ha="center",
-                fontsize=9,
+                f"{mean_val:.1f}",
+                va="center",
+                ha="left",
+                fontsize=8.5,
                 weight="bold",
                 color="#111111",
-                zorder=5
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85),
+                zorder=5,
             )
+            
+            ax.set_xlim(-0.5, len(algos_present) - 0.35)
 
         # Baseline reference line for METIS
         if "METIS" in algo_data:
@@ -131,8 +120,6 @@ def plot_cut_distribution(records: list[dict[str, Any]], output_dir: Path) -> Pa
 
 def plot_phase_breakdown(records: list[dict[str, Any]], output_dir: Path) -> Path | None:
     """Plot 2: Stacked bar chart showing coarsening vs initial vs uncoarsening runtime."""
-    if not check_matplotlib():
-        return None
 
     # Group by (graph_name, algorithm)
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -228,7 +215,6 @@ def plot_phase_breakdown(records: list[dict[str, Any]], output_dir: Path) -> Pat
 
     fig.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=9)
     plt.tight_layout(rect=[0, 0, 1, 0.92])
-    plt.tight_layout()
     out_path = output_dir / "phase_breakdown.png"
     plt.savefig(out_path, dpi=300)
     plt.close()
@@ -237,8 +223,6 @@ def plot_phase_breakdown(records: list[dict[str, Any]], output_dir: Path) -> Pat
 
 def plot_pareto(records: list[dict[str, Any]], output_dir: Path) -> Path | None:
     """Plot 3: Clear 2D Trade-off plot (Runtime vs Cut Weight) for each graph."""
-    if not check_matplotlib():
-        return None
 
     by_graph: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     for r in records:
@@ -329,10 +313,12 @@ def plot_pareto(records: list[dict[str, Any]], output_dir: Path) -> Path | None:
     return out_path
 
 
-def plot_coarsening_progression(records: list[dict[str, Any]], output_dir: Path) -> Path | None:
+def plot_coarsening_progression(
+    records: list[dict[str, Any]],
+    output_dir: Path,
+    min_coarse: int = 100
+) -> Path | None:
     """Plot 4: Coarsening contraction progression level-by-level (Sorted vs Random)."""
-    if not check_matplotlib():
-        return None
 
     paths_by_graph: dict[str, dict[str, list[int]]] = defaultdict(dict)
 
@@ -369,14 +355,14 @@ def plot_coarsening_progression(records: list[dict[str, Any]], output_dir: Path)
         algo_data = paths_by_graph[g_name]
 
         # Draw Coarsest target threshold (100 vertices)
-        ax.axhline(100, color="#777777", linestyle=":", linewidth=1.5, zorder=2)
+        ax.axhline(min_coarse, color="#777777", linestyle=":", linewidth=1.5, zorder=2)
         ax.text(
             0.2,
-            110,
-            "Target coarse threshold (N=100)",
+            min_coarse * 1.1,  # Относительный отступ (10% вверх по лог-шкале) вместо жестких 110
+            f"Target coarse threshold (N={min_coarse})",
             fontsize=8,
             color="#555555",
-            style="italic"
+            style="italic",
         )
 
         # Plot Sorted (Min-Degree)
@@ -441,6 +427,114 @@ def plot_coarsening_progression(records: list[dict[str, Any]], output_dir: Path)
 
     plt.tight_layout()
     out_path = output_dir / "coarsening_progression.png"
+    plt.savefig(out_path, dpi=300)
+    plt.close()
+    return out_path
+
+
+def plot_imbalance_distribution(
+    records: list[dict[str, Any]],
+    output_dir: Path,
+    balance_factor: float = 0.03
+) -> Path | None:
+    """Plot 5: Point cloud comparing Partition Imbalance (%) across algorithms."""
+    target_pct = balance_factor * 100.0
+
+    by_graph: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for r in records:
+        algo = r["algorithm"].upper()
+        by_graph[r["graph_name"]][algo].append(r["imbalance"] * 100.0)
+
+    graphs = list(by_graph.keys())
+    if not graphs:
+        return None
+
+    num_graphs = len(graphs)
+    cols = min(3, num_graphs)
+    rows = (num_graphs + cols - 1) // cols
+
+    fig, axes = plt.subplots(rows, cols, figsize=(5.8 * cols, 4.8 * rows), squeeze=False)
+    fig.suptitle(
+        f"Partition Imbalance Comparison (ε) Across Random Seeds\n"
+        f"(Lower is better; Target limit: ≤ {target_pct:.1f}%)",
+        fontsize=13,
+        weight="bold",
+    )
+
+    for idx, g_name in enumerate(graphs):
+        r, c = divmod(idx, cols)
+        ax = axes[r][c]
+
+        algo_data = by_graph[g_name]
+        algos_present = [a for a in ["MY_SORTED", "MY_RANDOM", "METIS"] if a in algo_data]
+
+        all_vals = []
+        for x_pos, algo in enumerate(algos_present):
+            vals = algo_data[algo]
+            all_vals.extend(vals)
+            color = ALGO_COLORS.get(algo, "#555555")
+
+            # Point cloud with horizontal jitter
+            jitter = np.random.uniform(-0.12, 0.12, size=len(vals))
+            ax.scatter(
+                [x_pos + j for j in jitter],
+                vals,
+                color=color,
+                edgecolors="black",
+                linewidths=0.8,
+                s=70,
+                alpha=0.85,
+                zorder=3,
+                label=ALGO_LABELS.get(algo, algo) if idx == 0 else ""
+            )
+
+            # Draw solid bar for the mean
+            mean_val = float(np.mean(vals))
+            ax.hlines(mean_val, x_pos - 0.22, x_pos + 0.22, colors="black", linewidth=2.5, zorder=4)
+            ax.text(
+                x_pos + 0.25,
+                mean_val,
+                f"{mean_val:.2f}%",
+                va="center",
+                ha="left",
+                fontsize=8.5,
+                weight="bold",
+                color="#111111",
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.8),
+                zorder=5,
+            )
+
+        # 3% threshold line
+        line_limit = ax.axhline(
+            target_pct,
+            color="#d9534f",
+            linestyle="--",
+            linewidth=1.5,
+            alpha=0.85,
+            zorder=2,
+            label=f"Target Limit ({target_pct:.1f}%)" if idx == 0 else "",
+        )
+
+        ax.set_xticks(range(len(algos_present)))
+        ax.set_xticklabels([ALGO_LABELS.get(a, a) for a in algos_present], fontsize=10, weight="bold")
+        ax.set_title(f"Graph: {g_name}", fontsize=11, weight="bold", pad=8)
+        ax.set_ylabel("Imbalance ε (%)", fontsize=10)
+        ax.grid(axis="y", linestyle=":", alpha=0.6)
+
+        # Set sensible Y limits
+        max_y = max(all_vals) if all_vals else target_pct * 1.15
+        ax.set_ylim(-0.2, max(target_pct * 1.33, max_y * 1.15))
+
+    # Hide extra unused subplots
+    for idx in range(num_graphs, rows * cols):
+        r, c = divmod(idx, cols)
+        axes[r][c].set_visible(False)
+
+    fig.legend(loc="upper right", bbox_to_anchor=(0.99, 0.99), fontsize=9)
+    plt.tight_layout(rect=[0, 0, 1, 0.92])
+
+    plt.tight_layout()
+    out_path = output_dir / "imbalance_distribution.png"
     plt.savefig(out_path, dpi=300)
     plt.close()
     return out_path
