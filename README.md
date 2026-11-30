@@ -14,7 +14,7 @@ The project evaluates edge-cut quality, balance constraints, and runtime against
 | :--- | :--- | :--- |
 | **Cut Quality Parity & Domain Superiority** | **Up to 21% lower cut weight** than METIS on structural meshes (`fe_ocean`, `wing`) and **~5% lower** on complex networks (`CA-GrQc`). | Strict balance enforcement ($ \epsilon \le 3\% $) while discovering narrower natural graph bottlenecks. |
 | **Topology Starvation Discovery** | Uncovered that uniform random matching degenerates on power-law graphs (**+108% hierarchy depth**, premature stalling at 1,090 nodes). | Resolved via **Min-Degree topological prioritization**, restoring $O(\log |V|)$ contraction. |
-| **Memory Engineering** | Peak memory reduced from **16 GB to 55 MB** (**250× reduction**); refinement speedup of up to **33×**. | Refactored textbook Fiduccia-Mattheyses priority queues from $O(N \cdot \text{max_gain})$ to compact intrusive lists $O(N + \text{max_gain})$. |
+| **Memory Engineering** | Peak memory reduced from **16 GB to 55 MB** (**250× reduction**); refinement speedup of up to **33×**. | Refactored textbook Fiduccia-Mattheyses priority queues from $O(N \cdot \text{max-gain})$ to compact intrusive lists $O(N + \text{max-gain})$. |
 
 # System Architecture
 
@@ -50,7 +50,7 @@ flowchart LR
   * `Min-Degree`: Ascending vertex degree priority. Essential for scale-free/social graphs to prevent hub-induced low-degree starvation.
   * `Random`: Uniform random permutation. Classic policy suited for regular meshes.
 * **Initial Partitioning:** Greedy Graph Growing Partitioning (GGGP) operating on the coarsest graph ($N \le 100$) with pseudo-random source vertex seeding.
-* **Refinement:** 2-way Fiduccia–Mattheyses (FM) local search utilizing compact bucket arrays with $O(N + \text{max_gain})$ memory footprint and $O(1)$ updates.
+* **Refinement:** 2-way Fiduccia–Mattheyses (FM) local search utilizing compact bucket arrays with $O(N + \text{max-gain})$ memory footprint and $O(1)$ updates.
 * **Zero-Cost Telemetry:** Observer pattern implemented via C++ templates. `NullObserver` contains empty `inline` hooks completely elided by the compiler under `-O3`.`BenchmarkObserver` captures exact per-phase timings and contraction trajectories.
 
 ### 2. GPGPU Visualization Engine (`src/visual/`)
@@ -72,7 +72,7 @@ Python orchestration driver (`scripts/main.py`) executing batch trials across ps
 
 Benchmarks were conducted across 6 graphs from the **Stanford SNAP** collection and the **10th DIMACS Implementation Challenge**, capturing diverse topological structures:
 
-| Graph Instance | Vertices $|V|$ | Edges $|E|$ | Topology Class & Domain |
+| Graph Instance | Vertices $V$ | Edges $E$ | Topology Class & Domain |
 | :--- | :---: | :---: | :--- |
 | **`CA-GrQc`** | 4,158 | 26,844 | General Relativity Collaboration Network (Scale-free, high clustering) |
 | **`p2p-Gnutella30`** | 36,646 | 88,303 | Gnutella Peer-to-Peer Topology (Scale-free, degree power-law) |
@@ -151,8 +151,8 @@ struct BucketArray {
 };
 ```
 
-* **The Cause:** When super-vertices merge during coarsening, edge weights accumulate, driving `max_gain` to $30,000\dots 50,000$. With $N = 62,000$, allocating $(2 \cdot \text{max_gain} + 1) \times 2 \times N \times 4\text{ bytes}$ requested **~29.7 GB of dynamic memory** on every single FM pass.
-* **The Solution:** Since each vertex belongs to at most one bucket at any given time, `prev` and `next` arrays are globally shared ($O(N)$), while buckets are reduced to flat head pointers ($O(\text{max_gain})$):
+* **The Cause:** When super-vertices merge during coarsening, edge weights accumulate, driving `max_gain` to $30,000\dots 50,000$. With $N = 62,000$, allocating $(2 \cdot \text{max-gain} + 1) \times 2 \times N \times 4\text{ bytes}$ requested **~29.7 GB of dynamic memory** on every single FM pass.
+* **The Solution:** Since each vertex belongs to at most one bucket at any given time, `prev` and `next` arrays are globally shared ($O(N)$), while buckets are reduced to flat head pointers ($O(\text{max-gain})$):
 
 ```cpp
 // AFTER: Compact Intrusive Bucket Structure
@@ -165,7 +165,7 @@ struct BucketArray {
 };
 ```
 
-* **Result:** Memory complexity dropped from $O(N \cdot \text{max_gain})$ to $O(N + \text{max_gain})$. Peak RSS dropped from **16 GB to 55 MB (250× reduction)**, improving uncoarsening throughput by **up to 33×**.
+* **Result:** Memory complexity dropped from $O(N \cdot \text{max-gain})$ to $O(N + \text{max-gain})$. Peak RSS dropped from **16 GB to 55 MB (250× reduction)**, improving uncoarsening throughput by **up to 33×**.
 
 ---
 
